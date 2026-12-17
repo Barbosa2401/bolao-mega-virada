@@ -289,34 +289,51 @@
         </div>
       </section>
 
-      <!-- ==================== 4. CADASTRAR PALPITES ==================== -->
+      <!-- ==================== 4. CADASTRAR PALPITES (VOLANTE INTERATIVO) ==================== -->
       <section id="page-cadastrar-palpites" class="page-section">
         <div class="card">
           <div class="card-header">
             <h3>Cadastro de Palpites (6 Dezenas por Jogo)</h3>
-            <p class="text-muted">Digite ou cole os 6 números separados por espaço, vírgula, hífen ou ponto e vírgula. O sistema ordena automaticamente.</p>
+            <p class="text-muted">Clique nas bolinhas de 01 a 60 para selecionar as 6 dezenas e clique em <strong>Adicionar jogo</strong>.</p>
           </div>
 
-          <form id="formLotePalpites">
-            <div class="form-group max-w-md">
-              <label for="palpiteParticipanteId">Selecione o Participante *</label>
-              <select id="palpiteParticipanteId" class="form-control" required></select>
+          <div class="volante-controls">
+            <div class="volante-control-item">
+              <label for="qtdDezenasSurpresinha">Qtd. dezenas</label>
+              <input type="number" id="qtdDezenasSurpresinha" class="form-control form-control-sm" value="6" min="6" max="6" readonly style="width:72px; text-align:center;">
             </div>
+            <button type="button" id="btnSurpresinhaVolante" class="btn btn-outline-gold">
+              🎲 Surpresinha
+            </button>
+            <button type="button" id="btnLimparVolante" class="btn btn-outline">
+              Limpar seleção
+            </button>
+          </div>
 
-            <div id="linhasPalpitesContainer" class="palpites-builder-list"></div>
+          <p class="volante-status-text">
+            Dezenas selecionadas: <strong id="volanteContador">0</strong> / 6
+            <span id="volantePreviewTexto" class="volante-preview-inline"></span>
+          </p>
 
-            <div class="builder-actions">
-              <button type="button" id="btnAddLinhaPalpite" class="btn btn-outline">
-                + Adicionar outro palpite
-              </button>
-              <button type="button" id="btnGerarSurpresinha" class="btn btn-outline-gold">
-                🎲 Preencher vazios (Surpresinha)
-              </button>
-              <button type="submit" class="btn btn-primary">
-                💾 Salvar todos os palpites
-              </button>
-            </div>
-          </form>
+          <!-- Grade de 01 a 60 gerada via JavaScript -->
+          <div id="volanteGrid" class="volante-grid"></div>
+
+          <div class="volante-footer-actions">
+            <button type="button" id="btnAdicionarJogoVolante" class="btn btn-primary btn-lg">
+              Adicionar jogo
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista rápida dos jogos adicionados recentemente -->
+        <div class="card">
+          <div class="card-header flex-between">
+            <h3>Jogos Adicionados (<span id="qtdJogosRecentes">0</span>)</h3>
+            <button type="button" class="btn btn-outline btn-sm" data-goto="todos-palpites">
+              Ver todos os jogos →
+            </button>
+          </div>
+          <div id="listaJogosRecentes" class="palpites-cards-grid"></div>
         </div>
       </section>
 
