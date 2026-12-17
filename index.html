@@ -72,17 +72,23 @@
     <!-- Conteúdo Principal -->
     <main class="main-content">
       <header class="topbar">
-        <!-- No <header class="topbar">, dentro de <div class="topbar-actions">: -->
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="btn-icon mobile-only" aria-label="Abrir menu">☰</button>
+          <div>
+            <h2 id="pageTitle">Dashboard Geral</h2>
+            <p id="pageSubtitle" class="text-muted">Visão consolidada do bolão em tempo real</p>
+          </div>
+        </div>
         <div class="topbar-actions">
-        <span id="syncStatusBadge" class="status-badge status-parcial" title="Status da sincronização em tempo real">
+          <span id="syncStatusBadge" class="status-badge status-parcial" title="Status da sincronização em tempo real">
             ⏳ Conectando...
-        </span>
-        <button class="btn btn-outline-gold btn-sm" id="btnCarregarDemo" title="Inserir dados de demonstração">
+          </span>
+          <button class="btn btn-outline-gold btn-sm" id="btnCarregarDemo" title="Inserir dados de demonstração">
             ✨ Dados de Demonstração
-        </button>
-        <button class="btn btn-primary btn-sm" data-goto="cadastrar-palpites">
+          </button>
+          <button class="btn btn-primary btn-sm" data-goto="cadastrar-palpites">
             + Novo Palpite
-        </button>
+          </button>
         </div>
       </header>
 
@@ -475,7 +481,7 @@
           <div class="card">
             <div class="card-header">
               <h3>Backup e Restauração (LocalStorage)</h3>
-              <p class="text-muted">Todos os dados ficam salvos automaticamente no seu navegador. Faça backups periódicos em JSON.</p>
+              <p class="text-muted">Todos os dados ficam salvos automaticamente no seu navegador e sincronizados no Firebase. Faça backups periódicos em JSON.</p>
             </div>
             <div class="form-stack">
               <div class="backup-box">
@@ -492,7 +498,7 @@
 
               <div class="backup-box danger-zone">
                 <h4>Zona de Perigo</h4>
-                <p class="text-muted">Remove permanentemente todos os registros armazenados no navegador.</p>
+                <p class="text-muted">Remove permanentemente todos os registros armazenados no navegador e na nuvem.</p>
                 <button type="button" id="btnResetarSistema" class="btn btn-danger">🗑️ Apagar Todos os Dados</button>
               </div>
             </div>
@@ -634,6 +640,7 @@
   <!-- Firebase SDK (Versão Compat para Vanilla JS sem bundler) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
   <!-- Scripts Modulares -->
   <script src="js/storage.js"></script>
   <script src="js/participantes.js"></script>
