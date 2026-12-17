@@ -1,10 +1,13 @@
 /**
- * Módulo de Cadastro Inteligente, Validação e Visualização de Palpites
+ * Módulo de Cadastro via Volante Interativo (01 a 60) e Visualização de Palpites
  */
 const PalpitesModule = (() => {
+  const MAX_DEZENAS = 6;
+  let selecionadas = [];
+
   /**
    * Analisa string com dezenas separadas por espaço, vírgula, ponto e vírgula ou hífen.
-   * Valida exatamente 6 dezenas únicas entre 01 e 60 e retorna ordenadas.
+   * Usado também pela Conferência Oficial e pelo modal de edição.
    */
   function parseEValidarDezenas(inputStr) {
     const limpo = String(inputStr || '').trim();
@@ -41,7 +44,7 @@ const PalpitesModule = (() => {
 
   function gerarSurpresinha() {
     const set = new Set();
-    while (set.size < 6) {
+    while (set.size < MAX_DEZENAS) {
       set.add(Math.floor(Math.random() * 60) + 1);
     }
     return Array.from(set).sort((a, b) => a - b);
@@ -54,170 +57,163 @@ const PalpitesModule = (() => {
     });
   }
 
-  // ==================== CONSTRUTOR DE LOTE ====================
-  function criarLinhaBuilder(valorInicial = '') {
-    const container = document.getElementById('linhasPalpitesContainer');
-    const index = container.children.length + 1;
+  // ==================== VOLANTE INTERATIVO (01 a 60) ====================
+  function renderVolanteGrid() {
+    const grid = document.getElementById('volanteGrid');
+    if (!grid) return;
 
-    const row = document.createElement('div');
-    row.className = 'palpite-row-item';
-    row.innerHTML = `
-      <span class="palpite-row-label">Jogo ${String(index).padStart(2, '0')}</span>
-      <input type="text" class="form-control palpite-input" placeholder="Ex: 05 - 12 - 23 - 34 - 45 - 58" value="${valorInicial}">
-      <div class="palpite-preview-balls"></div>
-      <button type="button" class="btn btn-outline-danger btn-sm btn-remove-row" title="Remover linha">✕</button>
-      <div class="row-error-msg hidden"></div>
-    `;
+    grid.innerHTML = '';
+    for (let i = 1; i <= 60; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'volante-ball';
+      btn.dataset.num = i;
+      btn.textContent = StorageManager.padDezena(i);
 
-    const input = row.querySelector('.palpite-input');
-    const preview = row.querySelector('.palpite-preview-balls');
-    const errDiv = row.querySelector('.row-error-msg');
-    const removeBtn = row.querySelector('.btn-remove-row');
+      if (selecionadas.includes(i)) {
+        btn.classList.add('selected');
+      }
 
-    const atualizarPreview = () => {
-      const val = input.value.trim();
-      if (!val) {
-        row.classList.remove('has-error');
-        errDiv.classList.add('hidden');
-        preview.innerHTML = '';
+      btn.addEventListener('click', () => toggleDezena(i));
+      grid.appendChild(btn);
+    }
+    atualizarStatusVolante();
+  }
+
+  function toggleDezena(num) {
+    const idx = selecionadas.indexOf(num);
+    if (idx !== -1) {
+      selecionadas.splice(idx, 1);
+    } else {
+      if (selecionadas.length >= MAX_DEZENAS) {
+        App.showToast(`Você já selecionou ${MAX_DEZENAS} dezenas! Desmarque uma ou clique em "Adicionar jogo".`, true);
         return;
       }
-      const res = parseEValidarDezenas(val);
-      if (res.valid) {
-        row.classList.remove('has-error');
-        errDiv.classList.add('hidden');
-        preview.innerHTML = res.dezenas
-          .map(d => `<span class="ball ball-sm">${StorageManager.padDezena(d)}</span>`)
-          .join('');
-      } else {
-        preview.innerHTML = '';
-      }
-    };
+      selecionadas.push(num);
+      selecionadas.sort((a, b) => a - b);
+    }
 
-    input.addEventListener('input', atualizarPreview);
-    input.addEventListener('blur', () => {
-      if (!input.value.trim()) return;
-      const res = parseEValidarDezenas(input.value);
-      if (res.valid) {
-        // Formata automaticamente em ordem crescente
-        input.value = res.dezenas.map(StorageManager.padDezena).join(' - ');
-        atualizarPreview();
-      } else {
-        row.classList.add('has-error');
-        errDiv.textContent = res.error;
-        errDiv.classList.remove('hidden');
-      }
-    });
-
-    removeBtn.addEventListener('click', () => {
-      if (container.children.length <= 1) {
-        input.value = '';
-        atualizarPreview();
-        return;
-      }
-      row.remove();
-      atualizarLabelsBuilder();
-    });
-
-    container.appendChild(row);
-    if (valorInicial) atualizarPreview();
+    const btn = document.querySelector(`.volante-ball[data-num="${num}"]`);
+    if (btn) btn.classList.toggle('selected', selecionadas.includes(num));
+    atualizarStatusVolante();
   }
 
-  function atualizarLabelsBuilder() {
-    const rows = document.querySelectorAll('#linhasPalpitesContainer .palpite-row-item');
-    rows.forEach((row, idx) => {
-      row.querySelector('.palpite-row-label').textContent = `Jogo ${String(idx + 1).padStart(2, '0')}`;
-    });
+  function atualizarStatusVolante() {
+    const contador = document.getElementById('volanteContador');
+    const preview = document.getElementById('volantePreviewTexto');
+    const btnAdd = document.getElementById('btnAdicionarJogoVolante');
+
+    if (contador) contador.textContent = selecionadas.length;
+    if (preview) {
+      preview.textContent = selecionadas.length > 0
+        ? `(${selecionadas.map(StorageManager.padDezena).join(' - ')})`
+        : '';
+    }
+    if (btnAdd) {
+      btnAdd.disabled = selecionadas.length !== MAX_DEZENAS;
+      btnAdd.style.opacity = selecionadas.length === MAX_DEZENAS ? '1' : '0.6';
+    }
   }
 
-  function preencherVaziosSurpresinha() {
-    const inputs = document.querySelectorAll('#linhasPalpitesContainer .palpite-input');
-    inputs.forEach(inp => {
-      if (!inp.value.trim()) {
-        const nums = gerarSurpresinha();
-        inp.value = nums.map(StorageManager.padDezena).join(' - ');
-        inp.dispatchEvent(new Event('input'));
-      }
-    });
+  function limparSelecaoVolante() {
+    selecionadas = [];
+    document.querySelectorAll('.volante-ball.selected').forEach(b => b.classList.remove('selected'));
+    atualizarStatusVolante();
   }
 
-  function salvarLote(e) {
-    e.preventDefault();
+  function aplicarSurpresinhaVolante() {
+    selecionadas = gerarSurpresinha();
+    document.querySelectorAll('.volante-ball').forEach(b => {
+      const n = parseInt(b.dataset.num, 10);
+      b.classList.toggle('selected', selecionadas.includes(n));
+    });
+    atualizarStatusVolante();
+  }
+
+  function adicionarJogoDoVolante() {
+    if (selecionadas.length !== MAX_DEZENAS) {
+      App.showToast(`Selecione exatamente ${MAX_DEZENAS} dezenas para adicionar o jogo.`, true);
+      return;
+    }
+
     const state = StorageManager.getState();
-    const participanteId = document.getElementById('palpiteParticipanteId').value;
-
-    if (!participanteId) {
-      App.showToast('Cadastre e selecione um participante antes de salvar palpites.', true);
-      return;
-    }
-
-    const rows = Array.from(document.querySelectorAll('#linhasPalpitesContainer .palpite-row-item'));
-    let temErro = false;
-    const jogosValidos = [];
-
-    rows.forEach((row, idx) => {
-      const input = row.querySelector('.palpite-input');
-      const errDiv = row.querySelector('.row-error-msg');
-      const res = parseEValidarDezenas(input.value);
-
-      if (!res.valid) {
-        temErro = true;
-        row.classList.add('has-error');
-        errDiv.textContent = `Jogo ${String(idx + 1).padStart(2, '0')}: ${res.error}`;
-        errDiv.classList.remove('hidden');
-      } else {
-        row.classList.remove('has-error');
-        errDiv.classList.add('hidden');
-        input.value = res.dezenas.map(StorageManager.padDezena).join(' - ');
-        jogosValidos.push(res.dezenas);
-      }
-    });
-
-    // Não apaga os outros jogos caso algum apresente erro
-    if (temErro) {
-      App.showToast('Corrija os jogos destacados em vermelho antes de salvar.', true);
-      return;
-    }
-
     const hoje = StorageManager.todayISO();
-    let proximoNumero = state.palpites.length + 1;
+    const proximoNumero = state.palpites.length + 1;
 
-    jogosValidos.forEach(dezenas => {
-      state.palpites.push({
-        id: StorageManager.generateId('jogo'),
-        numeroJogo: proximoNumero++,
-        participanteId,
-        dezenas,
-        dataCadastro: hoje
-      });
+    state.palpites.push({
+      id: StorageManager.generateId('jogo'),
+      numeroJogo: proximoNumero,
+      participanteId: '', // Sem vínculo obrigatório com participante
+      dezenas: [...selecionadas].sort((a, b) => a - b),
+      dataCadastro: hoje
     });
 
     StorageManager.save();
-
-    // Reseta construtor para 1 linha limpa
-    const container = document.getElementById('linhasPalpitesContainer');
-    container.innerHTML = '';
-    criarLinhaBuilder();
-
-    App.showToast(`${jogosValidos.length} palpite(s) salvo(s) com sucesso!`);
+    limparSelecaoVolante();
+    App.showToast(`Jogo #${String(proximoNumero).padStart(2, '0')} adicionado com sucesso!`);
     App.refreshAll();
+  }
+
+  function obterNomeParticipante(jogo) {
+    if (!jogo.participanteId) return 'Bolão Geral';
+    const part = ParticipantesModule.getById(jogo.participanteId);
+    return part ? part.nome : 'Bolão Geral';
+  }
+
+  function renderCardJogoHTML(j) {
+    return `
+      <article class="game-card">
+        <div class="game-card-header">
+          <span class="game-number">JOGO #${String(j.numeroJogo).padStart(2, '0')}</span>
+          <span class="text-muted">${StorageManager.formatDate(j.dataCadastro)}</span>
+        </div>
+        <div class="game-participant">${ParticipantesModule.escapeHtml(j.participanteNome)}</div>
+        <div class="game-balls">
+          ${j.dezenas.map(d => `<span class="ball">${StorageManager.padDezena(d)}</span>`).join('')}
+        </div>
+        <div class="game-card-footer">
+          <span>ID: ${j.id.slice(-6)}</span>
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" onclick="PalpitesModule.abrirModalEditar('${j.id}')" title="Editar">✏️ Editar</button>
+            <button class="btn btn-outline-danger btn-sm" onclick="PalpitesModule.excluir('${j.id}')" title="Excluir">🗑️</button>
+          </div>
+        </div>
+      </article>
+    `;
   }
 
   // ==================== VISUALIZAÇÃO DE TODOS OS PALPITES ====================
   function renderTodos() {
     const state = StorageManager.getState();
-    const grid = document.getElementById('gridCardsPalpites');
-    const busca = (document.getElementById('buscaPalpiteTexto').value || '').toLowerCase().trim();
-    const filtroPart = document.getElementById('filtroPalpiteParticipante').value;
-    const ordenacao = document.getElementById('ordenacaoPalpites').value;
 
-    let lista = state.palpites.map(jogo => {
-      const part = ParticipantesModule.getById(jogo.participanteId);
-      return {
-        ...jogo,
-        participanteNome: part ? part.nome : 'Participante removido'
-      };
-    });
+    // 1. Atualiza lista rápida na própria aba de cadastro
+    const listaRecentes = document.getElementById('listaJogosRecentes');
+    const qtdRecentes = document.getElementById('qtdJogosRecentes');
+    if (qtdRecentes) qtdRecentes.textContent = state.palpites.length;
+    if (listaRecentes) {
+      if (state.palpites.length === 0) {
+        listaRecentes.innerHTML = `<div class="text-muted" style="grid-column:1/-1;text-align:center;padding:20px;">Nenhum jogo adicionado ainda. Selecione 6 bolinhas acima!</div>`;
+      } else {
+        const recentes = state.palpites.slice().reverse().map(j => ({
+          ...j,
+          participanteNome: obterNomeParticipante(j)
+        }));
+        listaRecentes.innerHTML = recentes.map(renderCardJogoHTML).join('');
+      }
+    }
+
+    // 2. Atualiza aba "Todos os Palpites"
+    const grid = document.getElementById('gridCardsPalpites');
+    if (!grid) return;
+
+    const busca = (document.getElementById('buscaPalpiteTexto')?.value || '').toLowerCase().trim();
+    const filtroPart = document.getElementById('filtroPalpiteParticipante')?.value || 'TODOS';
+    const ordenacao = document.getElementById('ordenacaoPalpites')?.value || 'numero_asc';
+
+    let lista = state.palpites.map(jogo => ({
+      ...jogo,
+      participanteNome: obterNomeParticipante(jogo)
+    }));
 
     if (filtroPart !== 'TODOS') {
       lista = lista.filter(j => j.participanteId === filtroPart);
@@ -239,32 +235,15 @@ const PalpitesModule = (() => {
       return 0;
     });
 
-    document.getElementById('contadorJogosBadge').textContent = `${lista.length} jogo(s) exibido(s) de ${state.palpites.length}`;
+    const badge = document.getElementById('contadorJogosBadge');
+    if (badge) badge.textContent = `${lista.length} jogo(s) exibido(s) de ${state.palpites.length}`;
 
     if (lista.length === 0) {
       grid.innerHTML = `<div class="text-muted" style="grid-column:1/-1;text-align:center;padding:30px;">Nenhum palpite encontrado.</div>`;
       return;
     }
 
-    grid.innerHTML = lista.map(j => `
-      <article class="game-card">
-        <div class="game-card-header">
-          <span class="game-number">JOGO #${String(j.numeroJogo).padStart(2, '0')}</span>
-          <span class="text-muted">${StorageManager.formatDate(j.dataCadastro)}</span>
-        </div>
-        <div class="game-participant">${ParticipantesModule.escapeHtml(j.participanteNome)}</div>
-        <div class="game-balls">
-          ${j.dezenas.map(d => `<span class="ball">${StorageManager.padDezena(d)}</span>`).join('')}
-        </div>
-        <div class="game-card-footer">
-          <span>ID: ${j.id.slice(-6)}</span>
-          <div class="btn-group">
-            <button class="btn btn-outline btn-sm" onclick="PalpitesModule.abrirModalEditar('${j.id}')" title="Editar">✏️ Editar</button>
-            <button class="btn btn-outline-danger btn-sm" onclick="PalpitesModule.excluir('${j.id}')" title="Excluir">🗑️</button>
-          </div>
-        </div>
-      </article>
-    `).join('');
+    grid.innerHTML = lista.map(renderCardJogoHTML).join('');
   }
 
   function abrirModalEditar(id) {
@@ -274,7 +253,7 @@ const PalpitesModule = (() => {
 
     document.getElementById('modalEditarPalpiteTitulo').textContent = `Editar Jogo #${String(jogo.numeroJogo).padStart(2, '0')}`;
     document.getElementById('editPalpiteId').value = jogo.id;
-    document.getElementById('editPalpiteParticipante').value = jogo.participanteId;
+    document.getElementById('editPalpiteParticipante').value = jogo.participanteId || '';
     document.getElementById('editPalpiteDezenas').value = jogo.dezenas.map(StorageManager.padDezena).join(' - ');
     document.getElementById('editPalpitePreview').textContent = 'Dezenas válidas.';
     App.openModal('modalEditarPalpite');
@@ -287,7 +266,7 @@ const PalpitesModule = (() => {
     const jogo = state.palpites.find(j => j.id === id);
     if (!jogo) return;
 
-    const participanteId = document.getElementById('editPalpiteParticipante').value;
+    const participanteId = document.getElementById('editPalpiteParticipante').value || '';
     const res = parseEValidarDezenas(document.getElementById('editPalpiteDezenas').value);
 
     if (!res.valid) {
@@ -318,19 +297,21 @@ const PalpitesModule = (() => {
   }
 
   function init() {
-    criarLinhaBuilder();
-    document.getElementById('btnAddLinhaPalpite').addEventListener('click', () => criarLinhaBuilder());
-    document.getElementById('btnGerarSurpresinha').addEventListener('click', preencherVaziosSurpresinha);
-    document.getElementById('formLotePalpites').addEventListener('submit', salvarLote);
+    renderVolanteGrid();
 
-    document.getElementById('buscaPalpiteTexto').addEventListener('input', renderTodos);
-    document.getElementById('filtroPalpiteParticipante').addEventListener('change', renderTodos);
-    document.getElementById('ordenacaoPalpites').addEventListener('change', renderTodos);
+    document.getElementById('btnSurpresinhaVolante')?.addEventListener('click', aplicarSurpresinhaVolante);
+    document.getElementById('btnLimparVolante')?.addEventListener('click', limparSelecaoVolante);
+    document.getElementById('btnAdicionarJogoVolante')?.addEventListener('click', adicionarJogoDoVolante);
 
-    document.getElementById('formEditarPalpite').addEventListener('submit', salvarEdicaoIndividual);
-    document.getElementById('editPalpiteDezenas').addEventListener('input', (e) => {
+    document.getElementById('buscaPalpiteTexto')?.addEventListener('input', renderTodos);
+    document.getElementById('filtroPalpiteParticipante')?.addEventListener('change', renderTodos);
+    document.getElementById('ordenacaoPalpites')?.addEventListener('change', renderTodos);
+
+    document.getElementById('formEditarPalpite')?.addEventListener('submit', salvarEdicaoIndividual);
+    document.getElementById('editPalpiteDezenas')?.addEventListener('input', (e) => {
       const res = parseEValidarDezenas(e.target.value);
       const preview = document.getElementById('editPalpitePreview');
+      if (!preview) return;
       if (res.valid) {
         preview.style.color = 'var(--green-primary)';
         preview.textContent = `Ordenado: ${res.dezenas.map(StorageManager.padDezena).join(' - ')}`;
@@ -340,8 +321,8 @@ const PalpitesModule = (() => {
       }
     });
 
-    document.getElementById('btnExportPalpitesExcel').addEventListener('click', () => RelatoriosModule.exportarPalpitesCSV());
-    document.getElementById('btnExportPalpitesPdf').addEventListener('click', () => RelatoriosModule.imprimirSecao('page-todos-palpites'));
+    document.getElementById('btnExportPalpitesExcel')?.addEventListener('click', () => RelatoriosModule.exportarPalpitesCSV());
+    document.getElementById('btnExportPalpitesPdf')?.addEventListener('click', () => RelatoriosModule.imprimirSecao('page-todos-palpites'));
   }
 
   return {

@@ -852,3 +852,99 @@ body {
     font-weight: 900;
   }
 }
+
+/* ==================== VOLANTE INTERATIVO (01 a 60) ==================== */
+.volante-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.volante-control-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.volante-control-item label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.volante-status-text {
+  font-size: 0.92rem;
+  color: var(--text-main);
+  margin-bottom: 18px;
+}
+
+.volante-preview-inline {
+  margin-left: 8px;
+  font-weight: 700;
+  color: var(--green-primary);
+}
+
+.volante-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(42px, 56px));
+  gap: 10px;
+  justify-content: center;
+  margin: 0 auto 24px auto;
+  max-width: 680px;
+}
+
+.volante-ball {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.volante-ball:hover {
+  border-color: var(--green-primary);
+  background: var(--green-light);
+  transform: scale(1.06);
+}
+
+.volante-ball.selected {
+  background: linear-gradient(145deg, var(--green-primary), var(--green-dark));
+  color: #ffffff;
+  border-color: var(--gold);
+  box-shadow: 0 3px 8px rgba(7, 59, 36, 0.3);
+  transform: scale(1.08);
+}
+
+.volante-footer-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.btn-lg {
+  padding: 12px 28px;
+  font-size: 1rem;
+}
+
+@media (max-width: 680px) {
+  .volante-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  .volante-ball {
+    width: 44px;
+    height: 44px;
+    font-size: 0.88rem;
+  }
+}
