@@ -1102,3 +1102,149 @@ html, body {
     font-size: 1.1rem;
   }
 }
+
+/* ==================== CONFERÊNCIA EM CARDS NO CELULAR ==================== */
+@media (max-width: 768px) {
+  #page-conferencia .table-responsive {
+    overflow-x: visible;
+  }
+
+  #page-conferencia .data-table,
+  #page-conferencia .data-table tbody,
+  #page-conferencia .data-table tr,
+  #page-conferencia .data-table td {
+    display: block;
+    width: 100%;
+  }
+
+  #page-conferencia .data-table thead {
+    display: none;
+  }
+
+  #tabelaConferenciaBody tr {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--green-primary);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+    display: grid !important;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "jogo status"
+      "participante participante"
+      "bolas bolas"
+      "sorteadas sorteadas"
+      "correspondentes acertos";
+    gap: 8px 12px;
+    align-items: center;
+  }
+
+  /* Destaque de cor para jogos premiados */
+  #tabelaConferenciaBody tr.row-sena {
+    background: #fef9c3 !important;
+    border-left: 1px solid var(--gold);
+    border-top: 4px solid var(--gold);
+  }
+  #tabelaConferenciaBody tr.row-quina {
+    background: #dcfce7 !important;
+    border-left: 1px solid var(--green-badge);
+    border-top: 4px solid var(--green-badge);
+  }
+  #tabelaConferenciaBody tr.row-quadra {
+    background: #e0f2fe !important;
+    border-left: 1px solid #0284c7;
+    border-top: 4px solid #0284c7;
+  }
+
+  #tabelaConferenciaBody td {
+    border: none;
+    padding: 0;
+    white-space: normal;
+  }
+
+  /* 1. Número do Jogo (Topo Esquerdo) */
+  #tabelaConferenciaBody td:nth-child(1) {
+    grid-area: jogo;
+  }
+  #tabelaConferenciaBody td:nth-child(1) strong {
+    display: inline-block;
+    background: var(--green-light);
+    color: var(--green-dark);
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.84rem;
+  }
+  #tabelaConferenciaBody td:nth-child(1) strong::before {
+    content: "JOGO ";
+  }
+
+  /* 2. Participante */
+  #tabelaConferenciaBody td:nth-child(2) {
+    grid-area: participante;
+    font-size: 1rem;
+    color: var(--text-main);
+    margin-top: 2px;
+  }
+
+  /* 3. Bolinhas das dezenas escolhidas */
+  #tabelaConferenciaBody td:nth-child(3) {
+    grid-area: bolas;
+    padding: 8px 0;
+  }
+  #tabelaConferenciaBody td:nth-child(3) > div {
+    justify-content: center;
+    gap: 6px !important;
+  }
+  #tabelaConferenciaBody td:nth-child(3) .ball-sm {
+    width: 36px;
+    height: 36px;
+    font-size: 0.88rem;
+  }
+
+  /* 4. Dezenas Sorteadas */
+  #tabelaConferenciaBody td:nth-child(4) {
+    grid-area: sorteadas;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    padding-top: 8px;
+  }
+  #tabelaConferenciaBody td:nth-child(4)::before {
+    content: "Sorteadas: ";
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* 5. Dezenas Correspondentes */
+  #tabelaConferenciaBody td:nth-child(5) {
+    grid-area: correspondentes;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  #tabelaConferenciaBody td:nth-child(5)::before {
+    content: "Acertou: ";
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* 6. Quantidade de Acertos */
+  #tabelaConferenciaBody td:nth-child(6) {
+    grid-area: acertos;
+    text-align: right;
+    font-size: 0.88rem;
+    color: var(--green-dark);
+  }
+  #tabelaConferenciaBody td:nth-child(6)::after {
+    content: " acerto(s)";
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  /* 7. Classificação (Topo Direito) */
+  #tabelaConferenciaBody td:nth-child(7) {
+    grid-area: status;
+    text-align: right;
+  }
+}
