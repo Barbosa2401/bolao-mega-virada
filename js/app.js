@@ -10,8 +10,8 @@ const App = (() => {
     'dashboard': { title: 'Dashboard Geral', sub: 'Visão consolidada do bolão em tempo real' },
     'participantes': { title: 'Gerenciamento de Participantes', sub: 'Cadastro, cotas e status individual' },
     'financeiro': { title: 'Controle Financeiro', sub: 'Arrecadação, parcelas e histórico de recebimentos' },
-    'cadastrar-palpites': { title: 'Cadastrar Palpites', sub: 'Insira um ou vários jogos simultaneamente' },
-    'todos-palpites': { title: 'Todos os Palpites', sub: 'Cartões com todas as dezenas registradas' },
+    'cadastrar-palpites': { title: 'Cadastrar Jogos', sub: 'Insira um ou vários jogos simultaneamente' },
+    'todos-palpites': { title: 'Todos os Jogos', sub: 'Cartões com todas as dezenas registradas' },
     'conferencia': { title: 'Conferência Oficial', sub: 'Compare os números sorteados com os jogos do bolão' },
     'relatorios': { title: 'Relatórios & Exportações', sub: 'Exporte planilhas Excel (CSV), PDF ou imprima' },
     'configuracoes': { title: 'Configurações & Backup', sub: 'Parâmetros do bolão e backup JSON no navegador' }
