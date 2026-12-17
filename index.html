@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciador de Bolão — Mega da Virada</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Chart.js via CDN para os gráficos do Dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Overlay Mobile -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Menu Lateral -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <span class="clover-icon">🍀</span>
+          <div>
+            <h1 id="sidebarBolaoNome">Mega da Virada</h1>
+            <span id="sidebarBolaoAno" class="badge-gold">Edição 2026</span>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="btn-icon mobile-only" aria-label="Fechar menu">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="participantes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Participantes</span>
+        </button>
+        <button class="nav-item" data-page="financeiro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Controle Financeiro</span>
+        </button>
+        <button class="nav-item" data-page="cadastrar-palpites">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>Cadastrar Palpites</span>
+        </button>
+        <button class="nav-item" data-page="todos-palpites">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/><line x1="7" y1="17" x2="12" y2="17"/></svg>
+          <span>Todos os Palpites</span>
+        </button>
+        <button class="nav-item" data-page="conferencia">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Conferência Oficial</span>
+        </button>
+        <button class="nav-item" data-page="relatorios">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Relatórios & Exportação</span>
+        </button>
+        <button class="nav-item" data-page="configuracoes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Configurações & Backup</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="quota-pill">
+          <span>Valor da Cota:</span>
+          <strong id="sidebarCotaValor">R$ 0,00</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="main-content">
+      <header class="topbar">
+        <!-- No <header class="topbar">, dentro de <div class="topbar-actions">: -->
+        <div class="topbar-actions">
+        <span id="syncStatusBadge" class="status-badge status-parcial" title="Status da sincronização em tempo real">
+            ⏳ Conectando...
+        </span>
+        <button class="btn btn-outline-gold btn-sm" id="btnCarregarDemo" title="Inserir dados de demonstração">
+            ✨ Dados de Demonstração
+        </button>
+        <button class="btn btn-primary btn-sm" data-goto="cadastrar-palpites">
+            + Novo Palpite
+        </button>
+        </div>
+      </header>
+
+      <!-- Container de Notificações (Toast) -->
+      <div id="toastContainer" class="toast-container"></div>
+
+      <!-- ==================== 1. DASHBOARD ==================== -->
+      <section id="page-dashboard" class="page-section active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total de Participantes</span>
+            <strong class="kpi-value" id="kpiTotalParticipantes">0</strong>
+            <span class="kpi-sub" id="kpiTotalCotas">0 cotas adquiridas</span>
+          </div>
+          <div class="kpi-card kpi-success">
+            <span class="kpi-label">Participantes Pagos</span>
+            <strong class="kpi-value" id="kpiParticipantesPagos">0</strong>
+            <span class="kpi-sub">Quitação integral</span>
+          </div>
+          <div class="kpi-card kpi-danger">
+            <span class="kpi-label">Pagamentos Pendentes</span>
+            <strong class="kpi-value" id="kpiParticipantesPendentes">0</strong>
+            <span class="kpi-sub">Pendentes ou parciais</span>
+          </div>
+          <div class="kpi-card kpi-gold">
+            <span class="kpi-label">Valor Total Arrecadado</span>
+            <strong class="kpi-value" id="kpiValorArrecadado">R$ 0,00</strong>
+            <span class="kpi-sub" id="kpiPercentualArrecadado">0% do esperado</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Valor Total Esperado</span>
+            <strong class="kpi-value" id="kpiValorEsperado">R$ 0,00</strong>
+            <span class="kpi-sub">Baseado nas cotas</span>
+          </div>
+          <div class="kpi-card kpi-danger">
+            <span class="kpi-label">Valor Ainda Pendente</span>
+            <strong class="kpi-value" id="kpiValorPendente">R$ 0,00</strong>
+            <span class="kpi-sub">A receber</span>
+          </div>
+          <div class="kpi-card kpi-primary">
+            <span class="kpi-label">Palpites Cadastrados</span>
+            <strong class="kpi-value" id="kpiTotalPalpites">0</strong>
+            <span class="kpi-sub">Volantes de 6 dezenas</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Dezenas Registradas</span>
+            <strong class="kpi-value" id="kpiTotalDezenas">0</strong>
+            <span class="kpi-sub">Números marcados no total</span>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Status de Pagamento (Participantes)</h3>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chartStatusParticipantes"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Arrecadação Financeira (R$)</h3>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chartFinanceiro"></canvas>
+            </div>
+          </div>
+          <div class="card chart-full">
+            <div class="card-header">
+              <h3>Quantidade de Palpites por Participante</h3>
+            </div>
+            <div class="chart-wrapper chart-wrapper-wide">
+              <canvas id="chartPalpitesParticipante"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. PARTICIPANTES ==================== -->
+      <section id="page-participantes" class="page-section">
+        <div class="card">
+          <div class="card-header flex-between">
+            <h3>Lista de Participantes</h3>
+            <button class="btn btn-primary" id="btnNovoParticipante">+ Cadastrar Participante</button>
+          </div>
+
+          <div class="filters-bar">
+            <input type="text" id="buscaParticipante" class="form-control" placeholder="Pesquisar por nome ou telefone...">
+            <select id="filtroStatusParticipante" class="form-control">
+              <option value="TODOS">Todos os Status</option>
+              <option value="Pago">Pago</option>
+              <option value="Parcial">Parcial</option>
+              <option value="Pendente">Pendente</option>
+            </select>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Telefone</th>
+                  <th>Cotas</th>
+                  <th>Valor Esperado</th>
+                  <th>Valor Pago</th>
+                  <th>Data Pagto.</th>
+                  <th>Status</th>
+                  <th>Palpites</th>
+                  <th class="text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaParticipantesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. CONTROLE FINANCEIRO ==================== -->
+      <section id="page-financeiro" class="page-section">
+        <div class="kpi-grid kpi-grid-4">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Esperado</span>
+            <strong class="kpi-value" id="finTotalEsperado">R$ 0,00</strong>
+          </div>
+          <div class="kpi-card kpi-success">
+            <span class="kpi-label">Total Recebido</span>
+            <strong class="kpi-value" id="finTotalRecebido">R$ 0,00</strong>
+          </div>
+          <div class="kpi-card kpi-danger">
+            <span class="kpi-label">Total Pendente</span>
+            <strong class="kpi-value" id="finTotalPendente">R$ 0,00</strong>
+          </div>
+          <div class="kpi-card kpi-gold">
+            <span class="kpi-label">Participantes Pagantes</span>
+            <strong class="kpi-value" id="finQtdPagantes">0 / 0</strong>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Registrar / Atualizar Pagamento</h3>
+            </div>
+            <form id="formPagamento" class="form-stack">
+              <div class="form-group">
+                <label for="pagParticipanteId">Participante *</label>
+                <select id="pagParticipanteId" class="form-control" required></select>
+              </div>
+              <div id="pagResumoBox" class="info-box hidden"></div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pagValor">Valor do Pagamento (R$) *</label>
+                  <input type="number" id="pagValor" class="form-control" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                  <label for="pagData">Data do Pagamento *</label>
+                  <input type="date" id="pagData" class="form-control" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="pagTipo">Tipo de Lançamento</label>
+                <select id="pagTipo" class="form-control">
+                  <option value="adicionar">Somar ao valor já pago (Pagamento Parcial / Complemento)</option>
+                  <option value="definir">Definir como valor total pago (Substituir)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="pagObs">Observação do Pagamento</label>
+                <input type="text" id="pagObs" class="form-control" placeholder="Ex: PIX enviado, 1ª parcela...">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Registrar Pagamento</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header flex-between">
+              <h3>Histórico de Movimentações</h3>
+              <select id="filtroFinParticipante" class="form-control form-control-sm">
+                <option value="TODOS">Todos os participantes</option>
+              </select>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Participante</th>
+                    <th>Valor</th>
+                    <th>Observação</th>
+                    <th class="text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaHistoricoPagamentos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. CADASTRAR PALPITES ==================== -->
+      <section id="page-cadastrar-palpites" class="page-section">
+        <div class="card">
+          <div class="card-header">
+            <h3>Cadastro de Palpites (6 Dezenas por Jogo)</h3>
+            <p class="text-muted">Digite ou cole os 6 números separados por espaço, vírgula, hífen ou ponto e vírgula. O sistema ordena automaticamente.</p>
+          </div>
+
+          <form id="formLotePalpites">
+            <div class="form-group max-w-md">
+              <label for="palpiteParticipanteId">Selecione o Participante *</label>
+              <select id="palpiteParticipanteId" class="form-control" required></select>
+            </div>
+
+            <div id="linhasPalpitesContainer" class="palpites-builder-list"></div>
+
+            <div class="builder-actions">
+              <button type="button" id="btnAddLinhaPalpite" class="btn btn-outline">
+                + Adicionar outro palpite
+              </button>
+              <button type="button" id="btnGerarSurpresinha" class="btn btn-outline-gold">
+                🎲 Preencher vazios (Surpresinha)
+              </button>
+              <button type="submit" class="btn btn-primary">
+                💾 Salvar todos os palpites
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== 5. TODOS OS PALPITES ==================== -->
+      <section id="page-todos-palpites" class="page-section">
+        <div class="card">
+          <div class="card-header flex-between">
+            <div>
+              <h3>Todos os Palpites Cadastrados</h3>
+              <span class="badge-gold" id="contadorJogosBadge">0 jogos cadastrados</span>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-outline btn-sm" id="btnExportPalpitesExcel">📊 Excel (CSV)</button>
+              <button class="btn btn-outline btn-sm" id="btnExportPalpitesPdf">📄 PDF / Imprimir</button>
+            </div>
+          </div>
+
+          <div class="filters-bar">
+            <input type="text" id="buscaPalpiteTexto" class="form-control" placeholder="Buscar por participante ou dezena (ex: 05)...">
+            <select id="filtroPalpiteParticipante" class="form-control">
+              <option value="TODOS">Todos os Participantes</option>
+            </select>
+            <select id="ordenacaoPalpites" class="form-control">
+              <option value="numero_asc">Ordem: Nº do Jogo (Crescente)</option>
+              <option value="numero_desc">Ordem: Nº do Jogo (Decrescente)</option>
+              <option value="nome_asc">Ordem: Participante (A - Z)</option>
+              <option value="nome_desc">Ordem: Participante (Z - A)</option>
+            </select>
+          </div>
+
+          <div id="gridCardsPalpites" class="palpites-cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. CONFERÊNCIA OFICIAL ==================== -->
+      <section id="page-conferencia" class="page-section">
+        <div class="card draw-box">
+          <div class="card-header">
+            <h3>Resultado Oficial da Mega da Virada</h3>
+            <p class="text-muted">Insira exatamente as 6 dezenas sorteadas oficialmente (01 a 60) para conferir todos os jogos.</p>
+          </div>
+
+          <form id="formConferencia" class="draw-form">
+            <div class="draw-inputs">
+              <input type="number" class="draw-ball-input" min="1" max="60" placeholder="01" required>
+              <input type="number" class="draw-ball-input" min="1" max="60" placeholder="02" required>
+              <input type="number" class="draw-ball-input" min="1" max="60" placeholder="03" required>
+              <input type="number" class="draw-ball-input" min="1" max="60" placeholder="04" required>
+              <input type="number" class="draw-ball-input" min="1" max="60" placeholder="05" required>
+              <input type="number" class="draw-ball-input" min="1" max="60" placeholder="06" required>
+            </div>
+            <div class="draw-actions">
+              <button type="submit" class="btn btn-gold">🏆 Conferir Resultados</button>
+              <button type="button" id="btnLimparResultado" class="btn btn-outline-danger">Limpar Resultado</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="resultadoConferenciaArea" class="hidden">
+          <div class="kpi-grid kpi-grid-4">
+            <div class="kpi-card kpi-gold">
+              <span class="kpi-label">SENA (6 acertos)</span>
+              <strong class="kpi-value" id="resQtdSena">0</strong>
+            </div>
+            <div class="kpi-card kpi-success">
+              <span class="kpi-label">QUINA (5 acertos)</span>
+              <strong class="kpi-value" id="resQtdQuina">0</strong>
+            </div>
+            <div class="kpi-card kpi-primary">
+              <span class="kpi-label">QUADRA (4 acertos)</span>
+              <strong class="kpi-value" id="resQtdQuadra">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Não Premiados (&lt; 4)</span>
+              <strong class="kpi-value" id="resQtdNaoPremiado">0</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header flex-between">
+              <h3>Detalhamento da Conferência</h3>
+              <select id="filtroConferenciaCategoria" class="form-control form-control-sm">
+                <option value="TODOS">Todos os Jogos</option>
+                <option value="PREMIADOS">Somente Premiados (Sena, Quina, Quadra)</option>
+                <option value="SENA">Sena (6 acertos)</option>
+                <option value="QUINA">Quina (5 acertos)</option>
+                <option value="QUADRA">Quadra (4 acertos)</option>
+              </select>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Jogo</th>
+                    <th>Participante</th>
+                    <th>Dezenas Escolhidas</th>
+                    <th>Dezenas Sorteadas</th>
+                    <th>Correspondentes</th>
+                    <th>Acertos</th>
+                    <th>Classificação</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaConferenciaBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. RELATÓRIOS ==================== -->
+      <section id="page-relatorios" class="page-section">
+        <div class="card">
+          <div class="card-header flex-between">
+            <div>
+              <h3>Relatório Consolidado do Bolão</h3>
+              <p class="text-muted">Exporte os dados completos em planilha compatível com Excel (CSV), PDF ou impressão direta.</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-primary" id="btnRelatorioExcel">📊 Exportar Excel (CSV)</button>
+              <button class="btn btn-gold" id="btnRelatorioPdf">📄 Gerar PDF / Imprimir</button>
+            </div>
+          </div>
+
+          <div id="relatorioPreviewArea" class="report-container"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. CONFIGURAÇÕES & BACKUP ==================== -->
+      <section id="page-configuracoes" class="page-section">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Configurações Gerais do Bolão</h3>
+            </div>
+            <form id="formConfiguracoes" class="form-stack">
+              <div class="form-group">
+                <label for="cfgNomeBolao">Nome do Bolão *</label>
+                <input type="text" id="cfgNomeBolao" class="form-control" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfgAno">Ano da Mega da Virada *</label>
+                  <input type="number" id="cfgAno" class="form-control" min="2024" max="2099" required>
+                </div>
+                <div class="form-group">
+                  <label for="cfgValorCota">Valor de Cada Cota (R$) *</label>
+                  <input type="number" id="cfgValorCota" class="form-control" step="0.01" min="1" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="cfgResponsavel">Responsável / Administrador</label>
+                <input type="text" id="cfgResponsavel" class="form-control" placeholder="Nome do organizador">
+              </div>
+              <div class="form-group">
+                <label for="cfgObservacoes">Observações Gerais / Regras</label>
+                <textarea id="cfgObservacoes" class="form-control" rows="3" placeholder="Ex: Chave PIX, data limite de pagamento..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Salvar Configurações</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Backup e Restauração (LocalStorage)</h3>
+              <p class="text-muted">Todos os dados ficam salvos automaticamente no seu navegador. Faça backups periódicos em JSON.</p>
+            </div>
+            <div class="form-stack">
+              <div class="backup-box">
+                <h4>Exportar Backup Completo</h4>
+                <p class="text-muted">Baixa um arquivo <code>.json</code> contendo participantes, pagamentos, palpites, configurações e sorteio.</p>
+                <button type="button" id="btnExportarJson" class="btn btn-primary">⬇️ Exportar Backup JSON</button>
+              </div>
+
+              <div class="backup-box">
+                <h4>Importar Backup JSON</h4>
+                <p class="text-muted">Restaura os dados a partir de um arquivo de backup previamente exportado.</p>
+                <input type="file" id="inputImportarJson" accept=".json" class="form-control">
+              </div>
+
+              <div class="backup-box danger-zone">
+                <h4>Zona de Perigo</h4>
+                <p class="text-muted">Remove permanentemente todos os registros armazenados no navegador.</p>
+                <button type="button" id="btnResetarSistema" class="btn btn-danger">🗑️ Apagar Todos os Dados</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAIS ==================== -->
+  <!-- Modal Participante (Cadastro / Edição) -->
+  <div id="modalParticipante" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalParticipanteTitulo">Cadastrar Participante</h3>
+        <button class="btn-icon close-modal" data-close="modalParticipante">✕</button>
+      </div>
+      <form id="formParticipante" class="form-stack">
+        <input type="hidden" id="partId">
+        <div class="form-group">
+          <label for="partNome">Nome Completo *</label>
+          <input type="text" id="partNome" class="form-control" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="partTelefone">Telefone (Opcional)</label>
+            <input type="text" id="partTelefone" class="form-control" placeholder="(11) 99999-9999">
+          </div>
+          <div class="form-group">
+            <label for="partCotas">Quantidade de Cotas *</label>
+            <input type="number" id="partCotas" class="form-control" min="1" value="1" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="partValorEsperado">Valor da Participação (R$) *</label>
+            <input type="number" id="partValorEsperado" class="form-control" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="partValorPago">Valor Já Pago (R$) *</label>
+            <input type="number" id="partValorPago" class="form-control" step="0.01" min="0" value="0" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="partDataPagamento">Data do Pagamento</label>
+            <input type="date" id="partDataPagamento" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="partStatus">Status (Automático/Manual)</label>
+            <select id="partStatus" class="form-control">
+              <option value="Pendente">Pendente</option>
+              <option value="Parcial">Parcial</option>
+              <option value="Pago">Pago</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="partObs">Observações</label>
+          <textarea id="partObs" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-modal" data-close="modalParticipante">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Participante</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detalhes do Participante -->
+  <div id="modalDetalhesParticipante" class="modal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h3 id="detalhesPartTitulo">Detalhes do Participante</h3>
+        <button class="btn-icon close-modal" data-close="modalDetalhesParticipante">✕</button>
+      </div>
+      <div id="detalhesPartBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary close-modal" data-close="modalDetalhesParticipante">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editar Palpite Individual -->
+  <div id="modalEditarPalpite" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalEditarPalpiteTitulo">Editar Palpite</h3>
+        <button class="btn-icon close-modal" data-close="modalEditarPalpite">✕</button>
+      </div>
+      <form id="formEditarPalpite" class="form-stack">
+        <input type="hidden" id="editPalpiteId">
+        <div class="form-group">
+          <label for="editPalpiteParticipante">Participante *</label>
+          <select id="editPalpiteParticipante" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="editPalpiteDezenas">Dezenas (6 números de 01 a 60) *</label>
+          <input type="text" id="editPalpiteDezenas" class="form-control" placeholder="Ex: 05 - 12 - 23 - 34 - 45 - 58" required>
+          <small id="editPalpitePreview" class="text-muted"></small>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-modal" data-close="modalEditarPalpite">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Editar Pagamento Histórico -->
+  <div id="modalEditarPagamento" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Editar Lançamento de Pagamento</h3>
+        <button class="btn-icon close-modal" data-close="modalEditarPagamento">✕</button>
+      </div>
+      <form id="formEditarPagamento" class="form-stack">
+        <input type="hidden" id="editPagId">
+        <div class="form-group">
+          <label for="editPagValor">Valor (R$) *</label>
+          <input type="number" id="editPagValor" class="form-control" step="0.01" min="0.01" required>
+        </div>
+        <div class="form-group">
+          <label for="editPagData">Data *</label>
+          <input type="date" id="editPagData" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="editPagObs">Observação</label>
+          <input type="text" id="editPagObs" class="form-control">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-modal" data-close="modalEditarPagamento">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Versão Compat para Vanilla JS sem bundler) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+  <!-- Scripts Modulares -->
+  <script src="js/storage.js"></script>
+  <script src="js/participantes.js"></script>
+  <script src="js/financeiro.js"></script>
+  <script src="js/palpites.js"></script>
+  <script src="js/resultados.js"></script>
+  <script src="js/relatorios.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
